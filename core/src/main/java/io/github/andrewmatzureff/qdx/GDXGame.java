@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.profiling.GLProfiler;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -27,6 +28,8 @@ public class GDXGame extends Game {
     @Getter
     private Batch batch;
     @Getter
+    private ShapeRenderer shapeRenderer;
+    @Getter
     private OrthographicCamera camera;
     @Getter
     private Viewport viewport;
@@ -43,6 +46,7 @@ public class GDXGame extends Game {
         Gdx.input.setInputProcessor(inputMultiplexer);
 
         batch = new SpriteBatch();
+        shapeRenderer = new ShapeRenderer();
         camera = new OrthographicCamera();
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
         glProfiler = new GLProfiler(Gdx.graphics);
@@ -51,6 +55,7 @@ public class GDXGame extends Game {
 
         addScreen(new io.github.andrewmatzureff.qdx.GameScreen(this));
         setScreen(GameScreen.class);
+//        setInputProcessors(new);
     }
 
     @Override
