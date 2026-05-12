@@ -6,15 +6,28 @@ import lombok.Getter;
 import java.util.Optional;
 
 public enum Command {
-    SELECT(Vector2.class), COMMIT(Vector2.class), CANCEL(Vector2.class);
+    INIT_SELECTION(Vector2.class),
+    SELECT(Vector2.class),
+    FOCUS(Vector2.class),
+    COMMIT(Vector2.class),
+    CANCEL(Vector2.class);
 
     @Getter
     private final Class<?> datatype;
 
     Command(Class<?> datatype) {
-        this.datatype = datatype;
+        this.datatype = datatype == null ? Void.class : datatype;
     }
 
+    Command() {
+        this(null);
+    }
+
+//    public <T> Class<T> datatype() {
+//        return switch (this) {
+//            case INIT_SELECTION -> INIT_SELECTION.datatype
+//        }
+//    }
     public <T> boolean appliesTo(Class<T> clazz) {
         return clazz.isAssignableFrom(datatype);
     }

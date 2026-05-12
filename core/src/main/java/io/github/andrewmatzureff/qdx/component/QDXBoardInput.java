@@ -33,6 +33,7 @@ public class QDXBoardInput implements Component {
     }
 
     public void add(Command command, Object data) {
+//        System.out.printf("add(%s,%s)%n", command, data);
         commands.add(command, data);
     }
 

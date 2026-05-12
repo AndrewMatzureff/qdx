@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.profiling.GLProfiler;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import io.github.andrewmatzureff.qdx.input.QDXBoardInputMapper;
 import lombok.Getter;
 
 import java.util.Arrays;
@@ -55,7 +56,6 @@ public class GDXGame extends Game {
 
         addScreen(new io.github.andrewmatzureff.qdx.GameScreen(this));
         setScreen(GameScreen.class);
-//        setInputProcessors(new);
     }
 
     @Override

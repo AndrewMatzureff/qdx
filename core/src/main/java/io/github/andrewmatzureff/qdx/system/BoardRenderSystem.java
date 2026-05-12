@@ -16,6 +16,7 @@ import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import io.github.andrewmatzureff.qdx.component.QDXBoard;
 import io.github.andrewmatzureff.qdx.component.QDXTransform;
+import io.github.andrewmatzureff.qdx.util.Tuple;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -117,6 +118,7 @@ public class BoardRenderSystem extends IteratingSystem implements Disposable {
 //                final float y = r * h + h / 2;
 //                batch.draw(texture, x + viewBounds.width / 2 - width / 2, y + viewBounds.height / 2 - height / 2, w, h);
                 batch.draw(board.getTexture(), x, y, w, h);
+//                tile.setHovered(false);
             }
         }
 
