@@ -16,8 +16,6 @@ import java.util.Arrays;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import static io.github.andrewmatzureff.qdx.GDXGame.UNIT_SCALE;
-
 public class BoardMarkerSystem extends IteratingSystem {
     private final Viewport viewport;
 
@@ -31,6 +29,8 @@ public class BoardMarkerSystem extends IteratingSystem {
         final var input = QDXBoardInput.MAPPER.get(entity);
         final var marker = QDXBoardMarker.MAPPER.get(entity);
         final var board = QDXBoard.MAPPER.get(entity);
+        final float halfBoardWorldWidth = board.getWorldWidth() / 2;
+        final float halfBoardWorldHeight = board.getWorldHeight() / 2;
 
         Arrays.stream(board.getTiles())
             .map(Arrays::stream)
@@ -41,12 +41,11 @@ public class BoardMarkerSystem extends IteratingSystem {
 
         input.flush();
         for (Optional<Command> next = input.peek(); next.isPresent(); next = input.peek()) {
-            final float w = 1f / (UNIT_SCALE * QDXBoard.Tile.SIZE), h = w;
-
             switch (next.get()) {
                 case INIT_SELECTION -> Optional.of(Vector2.class)
                     .map(input::next)
                     .map(viewport::unproject)
+                    .map(v -> v.add(halfBoardWorldWidth, halfBoardWorldHeight))
                     .map(Tuple::<Tuple.Int2>of)
                     .filter(board::containsYFlipped)
                     .map(board::getYFlipped)
@@ -55,6 +54,7 @@ public class BoardMarkerSystem extends IteratingSystem {
                 case SELECT -> Optional.of(Vector2.class)
                     .map(input::next)
                     .map(viewport::unproject)
+                    .map(v -> v.add(halfBoardWorldWidth, halfBoardWorldHeight))
                     .map(Tuple::<Tuple.Int2>of)
                     .filter(board::containsYFlipped)
                     .map(board::getYFlipped)
@@ -63,6 +63,7 @@ public class BoardMarkerSystem extends IteratingSystem {
                 case FOCUS -> Optional.of(Vector2.class)
                     .map(input::next)
                     .map(viewport::unproject)
+                    .map(v -> v.add(halfBoardWorldWidth, halfBoardWorldHeight))
                     .map(Tuple::<Tuple.Int2>of)
                     .filter(board::containsYFlipped)
                     .map(board::getYFlipped)

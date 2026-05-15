@@ -60,7 +60,8 @@ public class GDXGame extends Game {
 
     @Override
     public void resize(int width, int height) {
-        viewport.update(width, height, true);
+        viewport.update(width, height, false);
+
         super.resize(width, height);
     }
     public void addScreen(Screen screen) {
@@ -85,8 +86,10 @@ public class GDXGame extends Game {
         glProfiler.reset();
         Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-        super.render();
-        Gdx.graphics.setTitle("QDX - Draw Calls: " + glProfiler.getDrawCalls());
+        super.render(); // Render current screen.
+        Gdx.graphics.setTitle(
+            "QDX - Draw Calls: %d, Mouse: (%d,%d)"
+                .formatted(glProfiler.getDrawCalls(), Gdx.input.getX(), Gdx.input.getY()));
     }
 
     @Override

@@ -29,7 +29,6 @@ public class BoardRenderSystem extends IteratingSystem implements Disposable {
     private final ShapeRenderer shapeRenderer;
     private final Viewport viewport;
     private final OrthographicCamera camera;
-    private final Rectangle viewBounds = new Rectangle();
 
     public BoardRenderSystem(Batch batch, ShapeRenderer shapeRenderer, Viewport viewport, OrthographicCamera camera) {
         super(Family.all(QDXBoard.class, QDXTransform.class).get());
@@ -37,25 +36,12 @@ public class BoardRenderSystem extends IteratingSystem implements Disposable {
         this.viewport = viewport;
         this.batch = batch;
         this.camera = camera;
-//        this.mapRenderer = new QDXTileMapRenderer(null, UNIT_SCALE, batch);
     }
-
-//    public void setMap(QDXTileMap map) {
-//        mapRenderer.setMap(map);
-//    }
 
     @Override
     public void update(float delta) {
         viewport.apply();
         super.update(delta);
-    }
-
-    private Vector2 getWorldMouse() {
-        final Vector3 worldCoordinates = new Vector3();
-
-        worldCoordinates.set(Gdx.input.getX(), Gdx.input.getY(), 0);
-        viewport.unproject(worldCoordinates);
-        return new Vector2(worldCoordinates.x, worldCoordinates.y);
     }
 
     public void setView (OrthographicCamera camera) {
@@ -74,7 +60,7 @@ public class BoardRenderSystem extends IteratingSystem implements Disposable {
     public void setView(Matrix4 projectionMatrix, float viewBoundsX, float viewBoundsY, float viewBoundsWidth, float viewBoundsHeight) {
         batch.setProjectionMatrix(projectionMatrix);
         shapeRenderer.setProjectionMatrix(projectionMatrix);
-        viewBounds.set(viewBoundsX, viewBoundsY, viewBoundsWidth, viewBoundsHeight);
+//        viewBounds.set(viewBoundsX, viewBoundsY, viewBoundsWidth, viewBoundsHeight);
     }
 
     @Override
@@ -94,31 +80,24 @@ public class BoardRenderSystem extends IteratingSystem implements Disposable {
 //        mapRenderer.getCurrentMap().layers().forEach(mapRenderer::renderLayer);
         final float size = QDXBoard.Tile.SIZE;
         final QDXBoard.Tile[][] tiles = board.getTiles();
-        final float width = tiles[0].length * UNIT_SCALE * size;
-        final float height = tiles.length * UNIT_SCALE * size;
         final float w = UNIT_SCALE * size;
         final float h = UNIT_SCALE * size;
-        final Vector2 mouse = getWorldMouse();
-        final Rectangle tileBounds = new Rectangle();
+        final float width = board.getWidth() * w;
+        final float height = board.getHeight() * h;
+        final float halfBoardWidth = width / 2;
+        final float halfBoardHeight = height / 2;
         final Color tempColor = new Color();
 
-        for (int r = 0; r < tiles.length; r++) {
-            for (int c = 0; c < tiles[r].length; c++) {
+        for (int r = 0; r < board.getHeight(); r++) {
+            for (int c = 0; c < board.getWidth(); c++) {
                 final float x = c * w;
                 final float y = r * h;
-                final QDXBoard.Tile tile = tiles[tiles.length - 1 - r][c];
-
-                tileBounds.set(x + UNIT_SCALE, y + UNIT_SCALE, w - 2 * UNIT_SCALE, h - 2 * UNIT_SCALE);
-                tempColor.set(tile.getColor());
-
+                final QDXBoard.Tile tile = tiles[board.getHeight() - 1 - r][c];
                 final float lerp = tile.isHovered() ? 0.25f : 0f;
 
+                tempColor.set(tile.getColor());
                 batch.setColor(tempColor.lerp(Color.BLACK, lerp));
-//                final float x = c * w + w / 2;
-//                final float y = r * h + h / 2;
-//                batch.draw(texture, x + viewBounds.width / 2 - width / 2, y + viewBounds.height / 2 - height / 2, w, h);
-                batch.draw(board.getTexture(), x, y, w, h);
-//                tile.setHovered(false);
+                batch.draw(board.getTexture(), x - halfBoardWidth, y - halfBoardHeight, w, h);
             }
         }
 
@@ -128,27 +107,25 @@ public class BoardRenderSystem extends IteratingSystem implements Disposable {
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
         shapeRenderer.setColor(Color.GRAY);
 
-        for (int i = 1; i <= tiles.length; i++) {
-            final float y = i * h;
-            final float x1 = 0;
-            final float x2 = tiles[i - 1].length * h;
+        for (int i = 1; i <= board.getHeight(); i++) {
+            final float y = i * h - halfBoardHeight;
+            final float x1 = 0 - halfBoardWidth;
+            final float x2 = tiles[i - 1].length * h - halfBoardWidth;
             shapeRenderer.line(x1, y, x2, y);
         }
 
-        final int columns = Arrays.stream(tiles).map(row -> row.length).max(Comparator.naturalOrder()).orElse(0);
-
-        for (int r = 1; r <= columns; r++) {
-            final float x = r * w;
-            final float y1 = 0;
-            final float y2 = tiles[r - 1].length * w;
+        for (int r = 1; r <= board.getHeight(); r++) {
+            final float x = r * w - halfBoardWidth;
+            final float y1 = 0 - halfBoardHeight;
+            final float y2 = tiles[r - 1].length * w - halfBoardHeight;
             shapeRenderer.line(x, y1, x, y2);
         }
 
-        for (int r = 0; r < tiles.length; r++) {
-            for (int c = 0; c < tiles[r].length; c++) {
-                final float x = c * w;
-                final float y = r * h;
-                final QDXBoard.Tile tile = tiles[tiles.length - 1 - r][c];
+        for (int r = 0; r < board.getHeight(); r++) {
+            for (int c = 0; c < board.getWidth(); c++) {
+                final float x = c * w - halfBoardWidth;
+                final float y = r * h - halfBoardHeight;
+                final QDXBoard.Tile tile = tiles[board.getHeight() - 1 - r][c];
 
                 tempColor.set(1f, 1f, 1f, 2f).sub(tile.getColor()).clamp();
                 shapeRenderer.setColor(tempColor);

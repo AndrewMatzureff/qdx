@@ -11,6 +11,9 @@ import io.github.andrewmatzureff.qdx.util.Tuple;
 import lombok.*;
 
 import java.util.Arrays;
+import java.util.Comparator;
+
+import static io.github.andrewmatzureff.qdx.GDXGame.UNIT_SCALE;
 
 @Getter
 public class QDXBoard implements Component {
@@ -18,6 +21,8 @@ public class QDXBoard implements Component {
 
     private final Viewport viewport;
     private final OrthographicCamera camera;
+    private final int width, height;
+    private final float worldWidth, worldHeight;
     private final Tile[][] tiles;
     private final Tile[][] transpose;
     private final Texture texture;
@@ -29,6 +34,14 @@ public class QDXBoard implements Component {
         this.tiles = tiles;
         this.transpose = transpose(tiles);
         this.texture = texture;
+
+        height = tiles.length;
+        width = Arrays.stream(tiles)
+            .map(row -> row.length)
+            .min(Comparator.naturalOrder())
+            .orElse(0);
+        worldWidth = width * UNIT_SCALE * Tile.SIZE;
+        worldHeight = height * UNIT_SCALE * Tile.SIZE;
     }
 
     private Tile get(final int x, int y, final boolean flipY) {
